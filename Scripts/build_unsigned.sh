@@ -58,7 +58,12 @@ $PBUDDY -c "Set :CFBundleVersion ${BUILD}" "${APP_NAME}/Contents/Info.plist"
 
 VERSION=$( $PBUDDY -c "Print CFBundleShortVersionString" "${APP_NAME}/Contents/Info.plist" )
 
-create-dmg \
+DMG_NAME="nimble-commander-fork-unsigned-${VERSION}(${BUILD}).dmg"
+
+# create-dmg lays out the window through Finder and AppleScript, which sometimes fails on CI runners
+# ("Can't get disk (-1728)", "hdiutil: detach failed"). Try up to 3 times and clean up in between.
+ATTEMPT=1
+until create-dmg \
  --volname "Nimble Commander-Fork Unsigned" \
  --window-pos 200 200 \
  --window-size 610 386 \
@@ -67,5 +72,18 @@ create-dmg \
  --icon-size 128 \
  --icon "${APP_NAME}" 176 192 \
  --app-drop-link 432 192 \
- "nimble-commander-fork-unsigned-${VERSION}(${BUILD}).dmg" \
+ "${DMG_NAME}" \
  "${APP_NAME}"
+do
+    if [ "${ATTEMPT}" -ge 3 ]; then
+        echo "create-dmg failed ${ATTEMPT} times, giving up" >&2
+        exit 1
+    fi
+    echo "create-dmg failed on attempt ${ATTEMPT}, retrying" >&2
+    for VOLUME in /Volumes/dmg.*; do
+        [ -d "${VOLUME}" ] && hdiutil detach "${VOLUME}" -force -quiet || true
+    done
+    rm -f "${DMG_NAME}" rw.*.dmg
+    ATTEMPT=$((ATTEMPT + 1))
+    sleep 10
+done
