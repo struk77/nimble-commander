@@ -30,6 +30,10 @@ on:
         description: 'Build the unsigned DMG artifact'
         type: boolean
         default: false
+      skip_unit_tests:
+        description: 'Skip the unit tests and build the DMG straight away (needs only one macOS runner)'
+        type: boolean
+        default: false
       publish_nightly:
         description: 'Publish the built DMG as the rolling nightly pre-release (runs all configs, integration tests, and DMG)'
         type: boolean
@@ -183,7 +187,7 @@ jobs:
     # Manual dispatch defaults to Debug; nightly / full dispatch runs 2 grouped macOS runners
     # (Debug+Release and ASAN+UBSAN) so peak macos-26 concurrency stays at 2 instead of 4.
     needs: [preflight, clang-format]
-    if: needs.preflight.outputs.proceed == 'true'
+    if: needs.preflight.outputs.proceed == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.skip_unit_tests)
     runs-on: macos-26
     timeout-minutes: 75
     strategy:
@@ -385,8 +389,10 @@ jobs:
   build-unsigned:
     # The unsigned DMG is only needed for the nightly release or when a manual dispatch explicitly
     # requests packaging - regular PRs and manual unit-test runs skip it to save a macOS runner.
-    needs: unit-tests
-    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.build_dmg || inputs.publish_nightly)) }}
+    # With skip_unit_tests the unit-tests job is skipped, and a skipped dependency would skip this job
+    # too, hence always() and the explicit result checks.
+    needs: [preflight, unit-tests]
+    if: ${{ always() && needs.preflight.result == 'success' && (needs.unit-tests.result == 'success' || (needs.unit-tests.result == 'skipped' && github.event_name == 'workflow_dispatch' && inputs.skip_unit_tests)) && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.build_dmg || inputs.publish_nightly))) }}
     runs-on: macos-26
     timeout-minutes: 40
     steps:
