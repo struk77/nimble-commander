@@ -33,7 +33,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-REPO = "cfanmaoli/nimble-commander"
+REPO = "struk77/nimble-commander"
 API = f"https://api.github.com/repos/{REPO}"
 DEFAULT_KEY_FILE = Path.home() / ".sparkle-fork" / "ed25519.key"
 DEFAULT_CACHE = Path.home() / ".cache" / "nc-fork-appcast"
@@ -131,7 +131,23 @@ def read_bundle_versions(dmg):
         shutil.rmtree(mount, ignore_errors=True)
 
 
+def sign_with_cryptography(key_file, archive):
+    """Sign like Sparkle's sign_update: Ed25519 over the whole archive, base64-encoded.
+
+    The key file holds the base64-encoded 32-byte private seed, the format generate_keys exports.
+    """
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    seed = base64.b64decode(Path(key_file).read_text().strip())
+    if len(seed) != 32:
+        sys.exit(f"{key_file} must hold a base64-encoded 32-byte Ed25519 seed")
+    signature = Ed25519PrivateKey.from_private_bytes(seed).sign(Path(archive).read_bytes())
+    return base64.b64encode(signature).decode()
+
+
 def sign(key_file, sign_update, archive):
+    if shutil.which(sign_update) is None:
+        return sign_with_cryptography(key_file, archive)
     out = run([sign_update, "--ed-key-file", str(key_file), "-p", str(archive)]).stdout.strip()
     if not out:
         sys.exit(f"sign_update produced no signature for {archive}")
@@ -178,7 +194,11 @@ def main():
     if not Path(args.key_file).is_file():
         sys.exit(f"the Sparkle private key {args.key_file} does not exist")
     if shutil.which(args.sign_update) is None:
-        sys.exit(f"the Sparkle sign_update tool {args.sign_update!r} is not on PATH")
+        try:
+            import cryptography  # noqa: F401  the fallback signer in sign_with_cryptography()
+        except ImportError:
+            sys.exit(f"neither the Sparkle sign_update tool {args.sign_update!r} nor the Python "
+                     "'cryptography' package is available to sign the update")
 
     stable = pick_release(fetch_releases(), args.tag)
     cache = Path(args.cache)
