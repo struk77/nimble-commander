@@ -1,4 +1,4 @@
-[![Build and Test](https://github.com/cfanmaoli/nimble-commander/actions/workflows/build.yml/badge.svg)](https://github.com/cfanmaoli/nimble-commander/actions/workflows/build.yml)
+[![Build and Test](https://github.com/struk77/nimble-commander/actions/workflows/build.yml/badge.svg)](https://github.com/struk77/nimble-commander/actions/workflows/build.yml)
 
 # Nimble Commander-Fork
 
@@ -10,7 +10,7 @@ Nimble Commander 是一款面向 macOS 的免费双栏文件管理器，主打�
 上游在 1.9.0 发布后停止维护，本分支从该版本继续。界面、文档和文件格式沿用上游，只改了应用名称，
 以免和原项目混淆。
 
-项目网站（含下载与更新说明）：[cfanmaoli.github.io/nc-website](https://cfanmaoli.github.io/nc-website/)。
+本仓库基于 [cfanmaoli/nimble-commander](https://github.com/cfanmaoli/nimble-commander)，并在其上做了少量修改，详见英文 README 中的 [Changes in this repository](README.md#changes-in-this-repository)。下载请前往 [Releases](https://github.com/struk77/nimble-commander/releases) 页面，应用也会从本仓库检查更新。
 
 ![](Docs/nc.png)
 
@@ -84,7 +84,7 @@ Nimble Commander 是一款面向 macOS 的免费双栏文件管理器，主打�
 ## 参与贡献
 
 欢迎提交代码、报告问题和贡献翻译 —— 见 [CONTRIBUTING.md](CONTRIBUTING.md)。
-本项目由 DeepSeek 在人工全程监督与审查下编写。
+cfanmaoli 分支本身由 DeepSeek 在人工全程监督与审查下编写。
 
 ## 许可证
 

@@ -1,4 +1,4 @@
-[![Build and Test](https://github.com/cfanmaoli/nimble-commander/actions/workflows/build.yml/badge.svg)](https://github.com/cfanmaoli/nimble-commander/actions/workflows/build.yml)
+[![Build and Test](https://github.com/struk77/nimble-commander/actions/workflows/build.yml/badge.svg)](https://github.com/struk77/nimble-commander/actions/workflows/build.yml)
 
 # Nimble Commander-Fork
 
@@ -12,12 +12,30 @@ Upstream development stopped after the 1.9.0 release, so this fork continues fro
 user interface, documentation and file formats are inherited from upstream; the application name was
 changed to avoid confusion with the original project.
 
-The project website, with downloads and release notes, is
-[cfanmaoli.github.io/nc-website](https://cfanmaoli.github.io/nc-website/).
+This repository is based on
+[cfanmaoli/nimble-commander](https://github.com/cfanmaoli/nimble-commander) and adds a few changes
+on top of it. They are listed in [Changes in this repository](#changes-in-this-repository).
+Downloads are on the [Releases](https://github.com/struk77/nimble-commander/releases) page, and the
+app checks this repository for updates.
 
 ![](Docs/nc.png)
 
-## What this fork changes
+## Changes in this repository
+
+This repository adds the following changes to cfanmaoli/nimble-commander:
+
+- **SSH agent login for the built-in SFTP engine** — when an SFTP connection uses the built-in
+  libssh2 engine and has no password or key file, the app first tries the keys of the SSH agent
+  that `SSH_AUTH_SOCK` points to. The default engine runs the system `ssh`, so it already uses
+  `~/.ssh/config` and your SSH agent.
+- **Own update feed** — the app checks
+  [appcast.xml](https://raw.githubusercontent.com/struk77/nimble-commander/main/appcast.xml) in this
+  repository and accepts only updates signed with this repository's Sparkle key.
+- **CI on the `xcode-27` runner image** — the `macos-26` image has Xcode 26.6 at most, but the
+  build needs Xcode 27.2. A manual run of *Build and Test* can also skip the unit tests and build
+  only the DMG.
+
+## What Nimble Commander-Fork changes
 
 - **Apple Silicon only** — the app and its bundled Sparkle framework are built for arm64 only;
   Intel support was dropped.
@@ -87,7 +105,7 @@ Details about each released version can be found in [WHATS_NEW.md](WHATS_NEW.md)
 ## Contributing
 
 Contributions, bug reports and translations are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
-The fork itself is written by DeepSeek under continuous human supervision and review.
+The cfanmaoli fork itself is written by DeepSeek under continuous human supervision and review.
 
 ## License
 
