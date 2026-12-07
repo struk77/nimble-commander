@@ -188,7 +188,7 @@ jobs:
     # (Debug+Release and ASAN+UBSAN) so peak macos-26 concurrency stays at 2 instead of 4.
     needs: [preflight, clang-format]
     if: needs.preflight.outputs.proceed == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.skip_unit_tests)
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 75
     strategy:
       fail-fast: false
@@ -265,7 +265,7 @@ jobs:
     # when a manual dispatch explicitly requests integration tests or a nightly publish.
     if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.run_integration_tests || inputs.publish_nightly)) }}
     needs: unit-tests
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
     - name: Select the Xcode version
@@ -393,7 +393,7 @@ jobs:
     # too, hence always() and the explicit result checks.
     needs: [preflight, unit-tests]
     if: ${{ always() && needs.preflight.result == 'success' && (needs.unit-tests.result == 'success' || (needs.unit-tests.result == 'skipped' && github.event_name == 'workflow_dispatch' && inputs.skip_unit_tests)) && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.build_dmg || inputs.publish_nightly))) }}
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 40
     steps:
     - name: Select the Xcode version
