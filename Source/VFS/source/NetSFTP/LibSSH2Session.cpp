@@ -8,6 +8,7 @@
 #include <netdb.h>
 #include <mutex>
 #include <thread>
+#include <cstdlib>
 #include <cstring>
 
 // libssh2 is full of macros with C-style casts, hence disabling here
@@ -114,6 +115,37 @@ void LibSSH2Session::KbdCallback([[maybe_unused]] const char *name,
     }
 }
 
+// Tries public key authentication with the keys held by an SSH agent (ssh-agent, Bitwarden,
+// 1Password and others). The agent is found through the SSH_AUTH_SOCK environment variable.
+// Returns true if the server accepted one of the agent's keys.
+static bool TryAgentAuth(LIBSSH2_SESSION *_ssh, const std::string &_user)
+{
+    const char *const sock = std::getenv("SSH_AUTH_SOCK");
+    if( sock == nullptr || *sock == 0 )
+        return false;
+
+    LIBSSH2_AGENT *const agent = libssh2_agent_init(_ssh);
+    if( agent == nullptr )
+        return false;
+    libssh2_agent_set_identity_path(agent, sock);
+
+    bool success = false;
+    if( libssh2_agent_connect(agent) == 0 ) {
+        if( libssh2_agent_list_identities(agent) == 0 ) {
+            libssh2_agent_publickey *identity = nullptr;
+            while( libssh2_agent_get_identity(agent, &identity, identity) == 0 ) {
+                if( libssh2_agent_userauth(agent, _user.c_str(), identity) == 0 ) {
+                    success = true;
+                    break;
+                }
+            }
+        }
+        libssh2_agent_disconnect(agent);
+    }
+    libssh2_agent_free(agent);
+    return success;
+}
+
 std::expected<void, Error> LibSSH2Session::DoConnect(const Params &_params, in_addr_t _address)
 {
     using namespace std::chrono_literals;
@@ -157,9 +189,13 @@ std::expected<void, Error> LibSSH2Session::DoConnect(const Params &_params, in_a
         char *authlist = libssh2_userauth_list(m_SSH, user.c_str(), (unsigned)user.length());
         const bool has_keyboard_interactive =
             authlist != nullptr && strstr(authlist, "keyboard-interactive") != nullptr;
+        const bool has_publickey = authlist != nullptr && strstr(authlist, "publickey") != nullptr;
 
-        int ret = LIBSSH2_ERROR_AUTHENTICATION_FAILED;
-        if( has_keyboard_interactive ) // if supported - use keyboard interactive first
+        // with no key file and no password given, try the keys of an SSH agent first
+        const bool agent_ok = _params.passwd.empty() && has_publickey && TryAgentAuth(m_SSH, user);
+
+        int ret = agent_ok ? 0 : LIBSSH2_ERROR_AUTHENTICATION_FAILED;
+        if( ret && has_keyboard_interactive ) // if supported - use keyboard interactive first
             ret = libssh2_userauth_keyboard_interactive_ex(m_SSH, user.c_str(), (unsigned)user.length(), &KbdCallback);
         if( ret ) // if no luck - use just password
             ret = libssh2_userauth_password_ex(m_SSH,
