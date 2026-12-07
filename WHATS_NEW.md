@@ -1,5 +1,31 @@
 # What's New in Nimble Commander-Fork
 
+## Version 2.1.0 (struk77/nimble-commander)
+
+This is the first release from this repository. It contains the changes listed in this section and
+all changes that cfanmaoli/nimble-commander made after its version 2.0.2.
+
+### Changes in this repository
+- SFTP connections that use the built-in libssh2 engine can log in with the keys of an SSH agent.
+  The app tries the agent first when the connection has no password and no key file. It finds the
+  agent through `SSH_AUTH_SOCK`.
+- The app checks this repository for updates and accepts only updates signed with this
+  repository's Sparkle key.
+- CI builds run on the `xcode-27` runner image, which has Xcode 27.2. A manual run can build the DMG
+  without the unit tests.
+
+### Changes from cfanmaoli/nimble-commander after 2.0.2
+- SFTP runs over the system OpenSSH client by default, so it uses `~/.ssh/config`, your SSH agent and
+  your known hosts. The libssh2 engine remains available for each connection.
+- The integrated terminal uses libghostty-vt. It opens in the opposite panel and supports CJK input
+  methods.
+- A command palette (`Command-P`) combines commands, Spotlight folder search and remembered searches.
+- An Open With picker, and Compare Folders with a detailed comparison view.
+- Pressing Space on a folder shows its size and summary in the opposite panel.
+- The ratio between the two panels stays the same when the window is resized. Single-pane mode was
+  removed.
+- Double-clicking a script no longer runs it.
+
 ## Version 2.0.2 (30 Nov 2026)
 
 ### Large-Directory Performance & Memory
