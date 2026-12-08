@@ -15,8 +15,8 @@
       <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
       <sparkle:releaseNotesLink>https://github.com/struk77/nimble-commander/releases/tag/v2.1.0</sparkle:releaseNotesLink>
       <enclosure url="https://github.com/struk77/nimble-commander/releases/download/v2.1.0/nimble-commander-fork-2.1.0.dmg"
-                 sparkle:edSignature="4TvlGLeP3n1eh4zGYGoCAscXDy6m9zlJjQ0C4/Qt8OMlBUdtMZtlomRTmY/C/KyHXbbVnltXPM8R31p1sy7zBQ=="
-                 length="10302536"
+                 sparkle:edSignature="54g8uyaS7oToKx0b7xnQW4TEj2hCxQz2+mIjqrjh60m5cB8WKEMfPn5EHbDdgoK3ZE1wOrhAb3cUTRxS6XtMDQ=="
+                 length="10591407"
                  type="application/octet-stream" />
     </item>
   </channel>
