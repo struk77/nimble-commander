@@ -56,6 +56,12 @@ cp -R "${APP_PATH}" ./
 BUILD=$(git -C "${ROOT_DIR}" rev-list --count HEAD)
 $PBUDDY -c "Set :CFBundleVersion ${BUILD}" "${APP_NAME}/Contents/Info.plist"
 
+# The build leaves only the linker's ad-hoc signature on the main executable: the resources and
+# Info.plist are not sealed. Sparkle rejects such an update as "improperly signed", so sign the
+# whole bundle ad-hoc after the last change to it, and check the result.
+codesign --force --deep --sign - "${APP_NAME}"
+codesign --verify --deep --strict "${APP_NAME}"
+
 VERSION=$( $PBUDDY -c "Print CFBundleShortVersionString" "${APP_NAME}/Contents/Info.plist" )
 
 DMG_NAME="nimble-commander-fork-unsigned-${VERSION}(${BUILD}).dmg"
