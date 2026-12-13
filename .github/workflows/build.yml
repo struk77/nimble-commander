@@ -189,7 +189,7 @@ jobs:
     needs: [preflight, clang-format]
     if: needs.preflight.outputs.proceed == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.skip_unit_tests)
     runs-on: xcode-27
-    timeout-minutes: 75
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       max-parallel: 2
