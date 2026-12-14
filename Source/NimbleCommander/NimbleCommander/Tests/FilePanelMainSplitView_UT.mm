@@ -7,7 +7,9 @@
 #include <NimbleCommander/States/FilePanels/PanelOverlay.h>
 #include <NimbleCommander/States/FilePanels/Views/FilePanelMainSplitView.h>
 #include <cmath>
+#include <memory>
 #include <utility>
+#include <vector>
 
 #define PREFIX "FilePanelMainSplitView "
 
@@ -114,16 +116,36 @@ constexpr std::pair<const char *, const char *> g_Shortcuts[] = {
     {"menu.view.panels_position.move_right", ""},
 };
 
-struct SplitViewFixture {
+struct SplitViewDeps {
     nc::config::ConfigImpl config{g_ConfigJSON, std::make_shared<nc::config::NonPersistentOverwritesStorage>("")};
     nc::core::ActionsShortcutsManager shortcuts{g_Actions, g_Shortcuts, config};
     nc::ThemesManager themes{config, "current", "themes"};
+};
+
+// A view holds an observation ticket on the themes manager and unregisters from it when it is deallocated. AppKit
+// can keep an NSSplitView alive past the end of the test (-[NSSplitView dealloc] runs from a delayed-perform timer),
+// so the final release may happen during a later test that spins the run loop. The managers therefore must not
+// live on the stack of the test that created the view, or the ticket would touch a dead stack frame (ASAN reports
+// stack-buffer-overflow in whichever test happens to reuse it). Retire them into a process-lifetime list instead.
+std::vector<std::unique_ptr<SplitViewDeps>> &RetiredSplitViewDeps()
+{
+    static auto *const retired = new std::vector<std::unique_ptr<SplitViewDeps>>;
+    return *retired;
+}
+
+struct SplitViewFixture {
+    std::unique_ptr<SplitViewDeps> deps = std::make_unique<SplitViewDeps>();
+
+    SplitViewFixture() = default;
+    SplitViewFixture(const SplitViewFixture &) = delete;
+    SplitViewFixture &operator=(const SplitViewFixture &) = delete;
+    ~SplitViewFixture() { RetiredSplitViewDeps().emplace_back(std::move(deps)); }
 
     FilePanelMainSplitView *Make(NSRect _frame)
     {
         return [[FilePanelMainSplitView alloc] initWithFrame:_frame
-                                     actionsShortcutsManager:shortcuts
-                                               themesManager:themes];
+                                     actionsShortcutsManager:deps->shortcuts
+                                               themesManager:deps->themes];
     }
 };
 
